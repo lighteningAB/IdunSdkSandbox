@@ -1,0 +1,31 @@
+import { EventEmitter } from 'events';
+import { TimeBuffer, Websocket } from 'websocket-ts';
+import { StreamsTypes, WebSocketMessage } from './websocket_messages';
+import { EventMap, RealtimePredictionsResponse, AsyncReportStatusNotification, AsyncQSReportStatusNotification, BrainImageGenResultNotification } from "./websockeEvents";
+import { RealtimePredictions } from "../utils/types";
+export default class WebsocketClient {
+    deviceId: string;
+    recordingId: number;
+    socket: Websocket | null;
+    isConnecting: boolean;
+    isConnected: boolean;
+    emitter: EventEmitter<EventMap>;
+    buffer: TimeBuffer<WebSocketMessage>;
+    constructor(deviceId: string);
+    private connectWebSocket;
+    private listenfunc;
+    startNewRecording(): Promise<number>;
+    setRecordingId(recordingId: number): void;
+    endOngoingRecording(recordingId?: number): void;
+    publishRawMeasurements(data: DataView, recordingId: number, timestamp: number): void;
+    subscribeLiveStreamInsights(streamsTypes?: StreamsTypes[]): void;
+    stopLiveStreamInsights(): Promise<void>;
+    subscribeRealtimePredictions(predictions: RealtimePredictions[], listener: (prediction: RealtimePredictionsResponse) => void): void;
+    unsubscribeRealtimePredictions(): void;
+    startListeningToAsyncReportNotifications(listener: (message: AsyncReportStatusNotification) => void): void;
+    stopListeningToAsyncReportNotifications(): void;
+    startListeningToAsyncQSReportNotifications(listener: (message: AsyncQSReportStatusNotification) => void): void;
+    stopListeningToAsyncQSReportNotifications(): void;
+    startListeningBrainImageGenResult(listener: (message: BrainImageGenResultNotification) => void): void;
+    stopListeningBrainImageGenResult(): void;
+}

@@ -1,0 +1,51 @@
+{
+  "name": "@iduntech/idun-guardian-sdk",
+  "version": "0.1.38",
+  "description": "",
+  "directories": {
+    "test": "test"
+  },
+  "main": "dist/bundle.js",
+  "files": [
+    "dist"
+  ],
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/bundle.js"
+    }
+  },
+  "browser": "./dist/bundle.js",
+  "type": "module",
+  "devDependencies": {
+    "@eslint/js": "^9.8.0",
+    "@rollup/plugin-eslint": "^9.0.5",
+    "@rollup/plugin-typescript": "^11.1.6",
+    "@types/eslint__js": "^8.42.3",
+    "@types/node": "^22.1.0",
+    "eslint": "^9.8.0",
+    "prettier": "^3.3.3",
+    "rollup": "^4.19.2",
+    "tslib": "^2.6.3",
+    "typedoc": "^0.26.5",
+    "typescript": "^5.5.4",
+    "typescript-eslint": "^8.0.1"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "lint": "export ESLINT_USE_FLAT_CONFIG=false && eslint src",
+    "docs": "npx typedoc",
+    "build": "rollup -c"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "Proprietary",
+  "peerDependencies": {
+    "@byteowls/capacitor-oauth2": "^5.0.0",
+    "@capacitor-community/bluetooth-le": "^6.0.1",
+    "@capacitor/browser": "^6.0.2",
+    "@capacitor/core": "^6.1.2",
+    "websocket-ts": "^1.1.1"
+  }
+}

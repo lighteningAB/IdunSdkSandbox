@@ -77,11 +77,51 @@ const options = {
 };
 class SignupComponent {
     constructor() {
-        this.accessToken = '';
-        this.refreshToken = '';
-        this.expiresAt = 0;
+        // Try to load tokens from localStorage
+        try {
+            const storedAccessToken = localStorage.getItem('guardian_access_token');
+            const storedRefreshToken = localStorage.getItem('guardian_refresh_token');
+            const storedExpiresAt = localStorage.getItem('guardian_expires_at');
+            
+            if (storedAccessToken && storedRefreshToken && storedExpiresAt) {
+                this.accessToken = storedAccessToken;
+                this.refreshToken = storedRefreshToken;
+                this.expiresAt = parseInt(storedExpiresAt, 10);
+            } else {
+                this.accessToken = '';
+                this.refreshToken = '';
+                this.expiresAt = 0;
+            }
+        } catch (e) {
+            // Fallback if localStorage is not available
+            this.accessToken = '';
+            this.refreshToken = '';
+            this.expiresAt = 0;
+        }
         this.timerId = undefined;
         this.refreshing = false;
+    }
+    // Helper method to save tokens to localStorage
+    saveTokensToStorage() {
+        try {
+            if (this.accessToken && this.refreshToken && this.expiresAt) {
+                localStorage.setItem('guardian_access_token', this.accessToken);
+                localStorage.setItem('guardian_refresh_token', this.refreshToken);
+                localStorage.setItem('guardian_expires_at', this.expiresAt.toString());
+            }
+        } catch (e) {
+            console.error('Failed to save tokens to localStorage:', e);
+        }
+    }
+    // Helper method to clear tokens from localStorage
+    clearTokensFromStorage() {
+        try {
+            localStorage.removeItem('guardian_access_token');
+            localStorage.removeItem('guardian_refresh_token');
+            localStorage.removeItem('guardian_expires_at');
+        } catch (e) {
+            console.error('Failed to clear tokens from localStorage:', e);
+        }
     }
     handleWebOAuth() {
         return __awaiter(this, void 0, void 0, function* () {
@@ -108,11 +148,15 @@ class SignupComponent {
                 this.refreshToken = tokenResponse.refresh_token;
                 expiresIn = tokenResponse.expires_in;
                 this.expiresAt = Date.now() + expiresIn * 1000;
+                this.saveTokensToStorage();
                 const timeout = (expiresIn - options.tokenRefreshTolSecs) * 1000;
                 this.timerId = setTimeout(() => {
                     void this.onOAuthRefreshBtnClick(this.refreshToken)();
                 }, timeout);
+                console.log('accessToken', this.accessToken);
+
                 if (this.accessToken)
+
                     return {
                         accessToken: this.accessToken,
                         expiresAt: this.expiresAt,
@@ -139,6 +183,7 @@ class SignupComponent {
                 expiresIn = typedResponse.access_token_response.expires_in; //TODO: On android, check expires_AT!!
                 this.expiresAt = Date.now() + expiresIn * 1000;
             }
+            this.saveTokensToStorage();
             const timeout = (expiresIn - options.tokenRefreshTolSecs) * 1000;
             this.timerId = setTimeout(() => {
                 void this.onOAuthRefreshBtnClick(this.refreshToken)();
@@ -202,6 +247,7 @@ class SignupComponent {
                 // console.log('new token: ', this.accessToken)
                 expiresIn = typedResponse.expires_in;
                 this.expiresAt = Date.now() + expiresIn * 1000;
+                this.saveTokensToStorage();
                 clearTimeout(this.timerId);
                 const timeout = (expiresIn - options.tokenRefreshTolSecs) * 1000;
                 this.timerId = setTimeout(() => {
@@ -225,6 +271,7 @@ class SignupComponent {
                 this.accessToken = '';
                 this.refreshToken = '';
                 this.expiresAt = 0;
+                this.clearTokensFromStorage();
                 clearTimeout(this.timerId);
                 this.timerId = undefined;
                 const l = options.logoutUrl +

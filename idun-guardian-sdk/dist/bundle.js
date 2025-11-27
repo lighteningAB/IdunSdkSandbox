@@ -153,7 +153,6 @@ class SignupComponent {
                 this.timerId = setTimeout(() => {
                     void this.onOAuthRefreshBtnClick(this.refreshToken)();
                 }, timeout);
-                console.log('accessToken', this.accessToken);
 
                 if (this.accessToken)
 
